@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="pt-PT" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hand Rehab Studio — Exergaming 3D da Mão</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <header class="app-header no-print">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">✦</div>
+          <div class="brand-text">
+            <span class="brand-title">Hand Rehab Studio</span>
+            <span class="brand-badge">Exergaming 3D</span>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Navegação principal">
+          <button type="button" class="tab-btn active" data-tab="home">Jogos</button>
+          <button type="button" class="tab-btn" data-tab="stage">Palco</button>
+          <button type="button" class="tab-btn" data-tab="dashboard">Progresso</button>
+          <button type="button" class="tab-btn" data-tab="calibrate">Calibração</button>
+        </nav>
+
+        <div class="header-controls">
+          <div class="segmented" role="group" aria-label="Mão ativa">
+            <button type="button" class="seg-btn" data-hand="left">Esq.</button>
+            <button type="button" class="seg-btn active" data-hand="right">Dir.</button>
+          </div>
+          <button type="button" class="icon-btn" id="btn-toggle-theme">Claro</button>
+          <button type="button" class="icon-btn active" id="btn-toggle-sound" aria-pressed="true">Som</button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- HOME: PLAYLIST + 5 MINI-GAMES -->
+        <section id="view-home" class="view active no-print">
+          <div class="hero-minimal">
+            <div class="hero-top-copy">
+              <div class="eyebrow-row">
+                <span class="dot-live"></span>
+                <span id="home-source-status">Pronto · Câmara ou Teclado/Rato</span>
+                <span class="sep">·</span>
+                <span id="home-cal-status">Calibração pendente</span>
+                <span class="sep">·</span>
+                <span class="tabular accent-mint" id="home-pb-badge">Recorde: 0 pts</span>
+              </div>
+              <h1>Jogo primeiro. Ciência em silêncio.</h1>
+              <p class="hero-sub">
+                Cinco mini-jogos 3D fluidos com música pentatónica, combos e física suave — enquanto o motor biomecânico
+                regista silenciosamente Kapandji, TAM (ASSH), Wehbe & Hunter, RMSE e tremor.
+              </p>
+              <div class="hero-cta-row">
+                <button type="button" class="btn btn-primary btn-lg" id="btn-start-playlist">
+                  ▶ Treino Dinâmico 5 min
+                </button>
+                <button type="button" class="btn btn-secondary btn-lg" id="btn-start-camera">
+                  Ativar Câmara
+                </button>
+                <button type="button" class="btn btn-ghost btn-lg" id="btn-toggle-demo">
+                  Modo Teclado / Rato
+                </button>
+              </div>
+            </div>
+
+            <div class="glass-card safety-card">
+              <div class="card-head-row">
+                <h3>Conforto & Segurança</h3>
+                <label class="switch-pill" title="Escala metas a 70% e omite punho fechado completo">
+                  <input type="checkbox" id="toggle-gentle-mode" />
+                  <span>Modo Suave</span>
+                </label>
+              </div>
+              <label class="slider-compact">
+                <div class="slider-label-row">
+                  <span>Dor atual (0–10)</span>
+                  <strong class="tabular" id="pre-pain-label">—</strong>
+                </div>
+                <input type="range" id="pre-pain-input" min="0" max="10" value="0" data-touched="false" />
+              </label>
+              <div class="check-pills">
+                <label class="check-pill"><input type="checkbox" data-stop-flag="dor_aguda" /> Dor ≥ 4</label>
+                <label class="check-pill"><input type="checkbox" data-stop-flag="formigueiro" /> Formigueiro</label>
+                <label class="check-pill"><input type="checkbox" data-stop-flag="inchaco" /> Inchaço</label>
+              </div>
+              <p id="gentle-auto-note" class="auto-note hidden">
+                Modo Suave ativo: velocidades calmas, metas a 70% e punho fechado completo omitido.
+              </p>
+            </div>
+          </div>
+
+          <div class="section-label-row">
+            <h2>Mini-Jogos 3D (5)</h2>
+            <span class="muted small">Todos jogáveis com câmara local ou teclado/rato</span>
+          </div>
+          <div id="games-grid" class="bundles-grid"></div>
+
+          <footer class="clinical-footer">
+            Ferramenta de treino e acompanhamento funcional aproximado (câmara 2D/2.5D). Processamento 100% local.
+            Não substitui avaliação clínica ou goniometria profissional. Pára imediatamente se sentires dor.
+          </footer>
+        </section>
+
+        <!-- STAGE: CLEAN GAME HUD -->
+        <section id="view-stage" class="view no-print">
+          <div class="stage-viewport" id="game-stage-area">
+            <div id="three-container" class="three-stage"></div>
+
+            <!-- Minimal Floating Top HUD: Score, Combo, Time Bar, Telemetry toggle, Pause -->
+            <div class="stage-float-top">
+              <div class="hud-score-cluster">
+                <div class="float-pill hud-score-pill">
+                  <span class="tiny muted">PONTOS</span>
+                  <strong class="tabular hud-score-val" id="hud-score">0</strong>
+                </div>
+                <div class="float-pill hud-combo-pill hidden" id="hud-combo-pill">
+                  <strong class="tabular" id="hud-combo-val">×2</strong>
+                </div>
+                <div class="float-pill hud-time-pill">
+                  <span class="tabular small" id="hud-title-time">Finger Synth · 75s</span>
+                  <div class="mini-progress-track">
+                    <div id="hud-time-bar" class="mini-progress-fill" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stage-top-right">
+                <button type="button" class="float-btn" id="btn-telemetry-toggle">
+                  Métricas Clínicas
+                </button>
+                <button type="button" class="float-btn btn-coral-soft" id="btn-discomfort-pause">
+                  Pausar / Desconforto
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Juice Banner (PERFEITO ×4 / MÃO DE SEDA / ESCUDO MESA) -->
+            <div id="game-pop-banner" class="game-pop-banner hidden"></div>
+
+            <!-- Optional Live Clinical Telemetry Popover (Hidden by default) -->
+            <div id="telemetry-popover" class="science-popover hidden">
+              <div class="science-head">
+                <strong>Telemetria Clínica em Silêncio</strong>
+                <span class="tiny muted" id="telemetry-basis">—</span>
+              </div>
+              <div id="telemetry-content" class="telemetry-grid"></div>
+            </div>
+
+            <!-- Corner circular local webcam PiP -->
+            <div class="stage-float-corner">
+              <div id="video-pip" class="video-pip-circle hidden">
+                <video id="webcam-video" autoplay playsinline muted></video>
+                <canvas id="pip-overlay"></canvas>
+              </div>
+            </div>
+
+            <!-- Bottom Minimal Game Controls & Hint -->
+            <div class="stage-bottom-bar">
+              <span class="float-pill small" id="hud-controls-hint">
+                Usa a mão ou teclas 1–4
+              </span>
+              <div id="touch-lane-pads" class="touch-lane-pads hidden">
+                <button type="button" class="lane-pad lane-0" data-touch-lane="0">1 · Ind</button>
+                <button type="button" class="lane-pad lane-1" data-touch-lane="1">2 · Méd</button>
+                <button type="button" class="lane-pad lane-2" data-touch-lane="2">3 · Ane</button>
+                <button type="button" class="lane-pad lane-3" data-touch-lane="3">4 · Min</button>
+              </div>
+              <div id="forge-touch-pads" class="touch-lane-pads hidden">
+                <button type="button" class="lane-pad lane-2" data-touch-action="charge">↓ Carregar</button>
+                <button type="button" class="lane-pad lane-1" data-touch-action="blast">Espaço Disparar</button>
+                <button type="button" class="lane-pad lane-0" data-touch-action="shield">M Escudo Mesa</button>
+              </div>
+            </div>
+
+            <!-- Rest Breathing Overlay between playlist mini-games -->
+            <div id="rest-overlay" class="rest-overlay hidden">
+              <div class="glass-card rest-card">
+                <span class="tiny accent-mint">PAUSA COM RESPIRAÇÃO GUIADA</span>
+                <div class="rest-timer tabular" id="rest-countdown">15 s</div>
+                <p class="muted" id="rest-next-label">A seguir: —</p>
+                <button type="button" class="btn btn-secondary" id="btn-skip-rest">Continuar já</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CLINICAL PROGRESS DASHBOARD -->
+        <section id="view-dashboard" class="view">
+          <div id="dashboard-root"></div>
+        </section>
+
+        <!-- CALIBRATION VIEW -->
+        <section id="view-calibrate" class="view no-print">
+          <div class="cal-zen-layout">
+            <div class="glass-card cal-ring-card">
+              <div class="cal-svg-wrap">
+                <svg viewBox="0 0 180 180" class="cal-ring-svg">
+                  <circle cx="90" cy="90" r="76" class="cal-track" />
+                  <circle cx="90" cy="90" r="76" class="cal-arc" id="cal-ui-arc" />
+                </svg>
+                <div class="cal-ring-center">
+                  <strong class="tabular" id="cal-ui-timer">10 s</strong>
+                  <span class="tiny muted" id="cal-ui-phase">Pronto</span>
+                </div>
+              </div>
+              <h2>Calibração Sem Dor</h2>
+              <p class="muted" id="cal-ui-desc">Ajusta automaticamente velocidade, aberturas e distância de todos os jogos.</p>
+              <div class="cal-btn-row">
+                <button type="button" class="btn btn-primary btn-lg" id="btn-run-calibration">Calibrar Mão Ativa</button>
+                <button type="button" class="btn btn-secondary btn-lg" id="btn-cal-other-hand">Calibrar Outra Mão</button>
+              </div>
+            </div>
+            <div class="cal-side-cards">
+              <div class="glass-card" id="cal-card-left"></div>
+              <div class="glass-card" id="cal-card-right"></div>
+              <div class="glass-card" id="cal-symmetry-summary"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Discomfort Pause Modal -->
+    <div id="modal-discomfort" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+      <div class="glass-card modal-card">
+        <span class="tiny accent-coral">PAUSA SEGURA · SEM PENALIZAÇÕES</span>
+        <h2>Sessão pausada — a tua segurança vem primeiro.</h2>
+        <div class="check-pills">
+          <label class="check-pill"><input type="checkbox" data-disc-flag="dor_aguda" /> Dor aguda ≥ 4/10</label>
+          <label class="check-pill"><input type="checkbox" data-disc-flag="formigueiro" /> Formigueiro</label>
+          <label class="check-pill"><input type="checkbox" data-disc-flag="inchaco" /> Inchaço</label>
+        </div>
+        <label class="slider-compact">
+          <div class="slider-label-row"><span>Dor atual (0–10)</span><strong class="tabular" id="disc-pain-val">—</strong></div>
+          <input type="range" id="disc-pain-input" min="0" max="10" value="0" data-touched="false" />
+        </label>
+        <input type="text" id="disc-note-input" class="input-clean" maxlength="140" placeholder="Nota breve opcional..." />
+        <div class="modal-actions">
+          <button type="button" class="btn btn-primary" id="btn-disc-save">Guardar e voltar</button>
+          <button type="button" class="btn btn-secondary" id="btn-disc-report">Ver Métricas</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Post-Game Summary Modal with Score, Medal, Record & Silent Clinical Metrics -->
+    <div id="modal-summary" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+      <div class="glass-card modal-card">
+        <div class="victory-header">
+          <span class="medal-badge" id="summary-medal">Ouro</span>
+          <div>
+            <h2 id="summary-title">Sessão Concluída!</h2>
+            <p class="tabular accent-mint" id="summary-score-line">0 pts</p>
+          </div>
+        </div>
+        <div id="summary-metrics-grid" class="summary-grid"></div>
+        <label class="slider-compact">
+          <div class="slider-label-row"><span>Dor após jogar (opcional)</span><strong class="tabular" id="post-pain-val">—</strong></div>
+          <input type="range" id="post-pain-input" min="0" max="10" value="0" data-touched="false" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-primary" id="btn-summary-home">Voltar aos Jogos</button>
+          <button type="button" class="btn btn-secondary" id="btn-summary-report">Ver Métricas Clínicas</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-container no-print" aria-live="polite"></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
